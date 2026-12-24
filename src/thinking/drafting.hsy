@@ -1,9 +1,9 @@
-from ai.llm import Model
 from chaining.chain import Chain, ChainLink
 from chaining.weight import Direction, Weight
 from common.problem import Problem
 from measuring.sign import Sign
 from tables.place import Place
+from thinking.brain import Brain
 from thinking.fitting import best_first
 from thinking.ideas import idea_named
 from thinking.kind import Kind, kind_words, of_kind
@@ -14,47 +14,47 @@ from thinking.ways import way_said
 
 # Gets a wish, the signs described and those the data allow, gives the chain they make, empty if none fits.
 # Needed so that an indicator is born from a conversation.
-manual fn draft(model: &Model, wish: &str, phrases: &vector[str], signs: &vector[Sign], profiles: &Place) -> Chain raises Problem:
+manual fn draft(brain: &Brain, wish: &str, phrases: &vector[str], signs: &vector[Sign], profiles: &Place) -> Chain raises Problem:
     const place: str = f"{profiles.table}.{profiles.column}"
-    const links: vector[ChainLink] = check links_for(model, phrases, wish, signs, &place)
+    const links: vector[ChainLink] = check links_for(brain, phrases, wish, signs, &place)
     return Chain(name=name_in(wish), profiles=place, links=links)
 
 # Gets described signs, gives the links that measure them.
 # Needed to start a chain and to add to it; the model only sorts the phrases, and
 # the expert corrects the measures when the chain is presented.
-manual fn links_for(model: &Model, phrases: &vector[str], wish: &str, signs: &vector[Sign], place: &str) -> vector[ChainLink] raises Problem:
+manual fn links_for(brain: &Brain, phrases: &vector[str], wish: &str, signs: &vector[Sign], place: &str) -> vector[ChainLink] raises Problem:
     mut links: vector[ChainLink] = []
     for phrase in phrases:
         const idea: Optional[Sign] = idea_named(signs, phrase, place)
         if idea is not None:
-            links.push(ChainLink(name=phrase.copy(), weight=Weight.Normal, direction=check way_for(model, wish, phrase), sign=idea))
+            links.push(ChainLink(name=phrase.copy(), weight=Weight.Normal, direction=check way_for(brain, wish, phrase), sign=idea))
             continue
-        const kind: Kind = check kind_in(model, phrase)
+        const kind: Kind = check kind_in(brain, phrase)
         const fitting: vector[Sign] = best_first(&of_kind(signs, kind), phrase, wish, place)
         if len(fitting) > 0:
-            const way: Direction = check way_in(model, phrase, kind)
+            const way: Direction = check way_in(brain, phrase, kind)
             links.push(ChainLink(name=phrase.copy(), weight=weight_in(phrase), direction=way, sign=fitting[0].copy()))
     return links
 
 # Gets a described sign, gives what kind of measure it needs.
 # Needed to choose among few signs.
-priv manual fn kind_in(model: &Model, phrase: &str) -> Kind raises Problem:
+priv manual fn kind_in(brain: &Brain, phrase: &str) -> Kind raises Problem:
     const kinds: vector[Kind] = [Kind.Duration, Kind.Count, Kind.Same, Kind.Exchange, Kind.Variety, Kind.Amount, Kind.State]
-    return kinds[check sort_text(model, &kind_prompt(), phrase)]
+    return kinds[check sort_text(brain, &kind_prompt(), phrase)]
 
 # Gets a described sign and its kind, tells if it means a high or a low value.
 # Needed because “too short” and “too long” push opposite ways.
-priv manual fn way_in(model: &Model, phrase: &str, kind: Kind) -> Direction raises Problem:
+priv manual fn way_in(brain: &Brain, phrase: &str, kind: Kind) -> Direction raises Problem:
     if kind == Kind.Same or kind == Kind.Exchange or kind == Kind.State:
         return Direction.Up
     const known: Optional[Direction] = way_said(phrase, kind)
     if known is not None:
         return known
     const text: str = f"{phrase}. Measure: {kind_words(kind)}. ="
-    return Direction.Up if check sort_text(model, &way_prompt(), &text) == 0 else Direction.Down
+    return Direction.Up if check sort_text(brain, &way_prompt(), &text) == 0 else Direction.Down
 
 # Gets what is looked for and an idea, tells if those looked for have a high or a low value for it.
 # Needed because an idea says what to measure, and only the wish says which way it counts.
-priv manual fn way_for(model: &Model, wish: &str, idea: &str) -> Direction raises Problem:
+priv manual fn way_for(brain: &Brain, wish: &str, idea: &str) -> Direction raises Problem:
     const text: str = f"{name_in(wish)}. Measure: {idea}. ="
-    return Direction.Up if check sort_text(model, &way_prompt(), &text) == 0 else Direction.Down
+    return Direction.Up if check sort_text(brain, &way_prompt(), &text) == 0 else Direction.Down

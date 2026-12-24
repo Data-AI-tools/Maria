@@ -1,6 +1,6 @@
-from ai.llm import Model
 from common.problem import Problem
 from thinking.aim import Aim
+from thinking.brain import Brain
 from thinking.ending import is_ending
 from thinking.prompt import aim_prompt, turn_prompt
 from thinking.sorting import sort_text
@@ -8,9 +8,9 @@ from thinking.turn import Turn
 
 # Gets a question, gives what it asks for.
 # Needed because the model only sorts the question; the code answers it.
-manual fn understand(model: &Model, question: &str) -> Aim raises Problem:
+manual fn understand(brain: &Brain, question: &str) -> Aim raises Problem:
     const aims: vector[Aim] = [Aim.Rank, Aim.Why, Aim.Describe, Aim.Judge, Aim.Calibrate, Aim.NewSigns, Aim.NewIndicator, Aim.Create, Aim.Help, Aim.Other]
-    const aim: Aim = aims[check sort_text(model, &aim_prompt(), question)]
+    const aim: Aim = aims[check sort_text(brain, &aim_prompt(), question)]
     return Aim.NewIndicator if aim == Aim.Create and tells_what(question) else aim
 
 # Gets a request for a chain, tells if it says what the chain is about.
@@ -25,8 +25,8 @@ priv manual fn tells_what(request: &str) -> bool:
 
 # Gets an answer, gives what the person does with it.
 # Needed because a question or a goal must not be taken for a sign.
-manual fn turn_in(model: &Model, text: &str) -> Turn raises Problem:
+manual fn turn_in(brain: &Brain, text: &str) -> Turn raises Problem:
     if is_ending(text):
         return Turn.Done
     const turns: vector[Turn] = [Turn.Sign, Turn.Goal, Turn.Done, Turn.Undo, Turn.Question, Turn.Stop]
-    return turns[check sort_text(model, &turn_prompt(), text)]
+    return turns[check sort_text(brain, &turn_prompt(), text)]

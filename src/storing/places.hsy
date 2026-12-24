@@ -14,6 +14,12 @@ manual fn home() -> str raises Problem:
         raise Problem(message="The home folder cannot be found. Say where to keep the data with MARIA_HOME.")
     return fs.join(&user, ".maria")
 
+# Gives the address of the program that holds the model, or nothing when Maria loads the model.
+# Needed when several programs share one model, as in containers.
+manual fn model_address() -> str:
+    const given: Optional[str] = os.env("MARIA_AI")
+    return given if given is not None else ""
+
 # Gives the folder where the copied datasets are, after creating it.
 # Needed before reading or writing one.
 manual fn datasets_folder() -> str raises Problem:
