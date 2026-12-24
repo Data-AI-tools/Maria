@@ -28,6 +28,8 @@ She compares and explains; she does not correct your data. A cell she cannot rea
 
 Import your files, add the two chains in `examples/` (the smaller one, `rushed-review.json`, first), then follow the buttons. Both examples expect the tables `users` and `evaluations`. Options has a night mode, with a black page. The page is only visible from your computer, loads nothing from the internet and refuses requests from other sites.
 
+To try Maria or Joseph under Alpine, in containers, see [`alpine/`](alpine/README.md).
+
 ## Choose a local model
 
 Without a model, the page answers clicks, “Why” followed by a profile, and “Who stands out?”. With a model, it understands free questions and creates a chain from your sentences.
