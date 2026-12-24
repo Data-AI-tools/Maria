@@ -1,0 +1,14 @@
+# What the program that holds the model is asked: for whom, the way of sorting, and the text to sort.
+manual struct Errand:
+    owner: str
+    name: str
+    rules: str
+    words: vector[str]
+    short: bool
+    text: str
+
+# What it answers: whether its model is ready, the position of the word chosen, and what went wrong if something did.
+manual struct Finding:
+    ready: bool
+    position: size
+    problem: str

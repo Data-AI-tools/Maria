@@ -1,0 +1,32 @@
+import args
+import os
+from io import print, stderr
+from common.problem import Problem
+from serving.opening import run
+
+# Holds the local model, and sorts the texts that Maria or Joseph send.
+manual struct Settings:
+    # The file of the model; it can arrive later
+    model: str
+    # The folder that keeps what the model has read
+    readings: str
+    # The address to listen on
+    listen: str = "127.0.0.1"
+    # The port to listen on
+    port: i64 = 4949
+
+# Opens the program that holds the model, and ends with an error code when it could not listen.
+# Needed as the way in.
+managed fn main():
+    if not opened(args.from_command_line[Settings]()):
+        os.exit(1)
+
+# Gets the settings, answers until the program is stopped, and tells if it went well.
+# Needed so that a problem is told in one sentence.
+managed fn opened(settings: Settings) -> bool:
+    try:
+        run(settings.model, settings.readings, settings.listen, settings.port)
+    except Problem as e:
+        print(e.message, to=stderr)
+        return False
+    return True

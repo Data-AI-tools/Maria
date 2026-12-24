@@ -1,0 +1,36 @@
+from ai import llm
+from ai.llm import LlmError, Model
+from io import IoError
+from common.problem import Problem
+from serving.errand import Errand
+from sorting.readings import readings_of
+from sorting.wording import completes, halves_of
+from thread import atomic
+
+# Gets a way of sorting, makes the model read its rules and keep them.
+# Needed so that nobody waits for it at the first question.
+manual fn read_rules(model: &Model, errand: &Errand, path: &str, folder: &str) raises Problem:
+    const always: atomic[bool] = atomic(True)
+    try:
+        const (before, _after): (str, str) = check halves_of(model, errand)
+        _ = check llm.prepare(model, &before, &check readings_of(errand, path, folder), &always)
+    except LlmError as e:
+        raise Problem(message=f"This model is not suitable: {e.reason}.")
+    except IoError as e:
+        raise Problem(message=f"What the model has read cannot be kept: {e.reason}.")
+
+# Gets a way of sorting and a text, gives the position of the word the model chooses.
+# Needed because a small model answers well when it only has to choose; each text starts afresh from the rules.
+manual fn sort_text(model: &Model, errand: &Errand, path: &str, folder: &str) -> size raises Problem:
+    try:
+        const (before, after): (str, str) = check halves_of(model, errand)
+        const rest: str = "" if after == " =" and errand.text.ends_with(&after) else after.copy()
+        const space: str = " " if completes(model, errand) else ""
+        mut words: vector[str] = []
+        for word in &errand.words:
+            words.push(space + word)
+        return check llm.choose(model, &(errand.text + rest), &words, start=&before, cache=&check readings_of(errand, path, folder))
+    except LlmError as e:
+        raise Problem(message=f"The model could not read your sentence: {e.reason}.")
+    except IoError as e:
+        raise Problem(message=f"What the model has read cannot be kept: {e.reason}.")

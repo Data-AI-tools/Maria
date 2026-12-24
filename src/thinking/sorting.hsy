@@ -2,6 +2,8 @@ from ai import llm
 from ai.llm import LlmError, Model
 from io import IoError
 from common.problem import Problem
+from thinking.asking_there import read_there, sort_there
+from thinking.brain import Brain
 from thinking.prompt import Prompt
 from thinking.readings import readings_of
 from thinking.wording import completes, halves_of
@@ -12,20 +14,24 @@ comptime LONGEST: size = 400
 
 # Gets a way of sorting and a text, gives the position of the word that suits the text.
 # Needed because a small model answers well when it only has to choose.
-manual fn sort_text(model: &Model, prompt: &Prompt, text: &str) -> size raises Problem:
+manual fn sort_text(brain: &Brain, prompt: &Prompt, text: &str) -> size raises Problem:
     const line: str = " ".join(&text.replace("<|", " ").split())
     const short: str = line[:LONGEST] if len(line) > LONGEST else line.copy()
+    if brain.here is None:
+        return check sort_there(&brain.there, prompt, &short)
     try:
-        return check choice(model, prompt, &short)
+        return check choice(&brain.here, prompt, &short)
     except LlmError as e:
         raise Problem(message=f"The model could not read your sentence: {e.reason}.")
 
 # Gets a way of sorting, makes the model read its rules, tells if it finished before `go_on` ended.
 # Needed so that nobody waits for it at the first question.
-manual fn read_ahead(model: &Model, prompt: &Prompt, go_on: &atomic[bool]) -> bool raises Problem:
+manual fn read_ahead(brain: &Brain, prompt: &Prompt, go_on: &atomic[bool]) -> bool raises Problem:
+    if brain.here is None:
+        return check read_there(&brain.there, prompt)
     try:
-        const (before, _after): (str, str) = check halves_of(model, prompt)
-        return check llm.prepare(model, &before, &check readings_of(prompt), go_on)
+        const (before, _after): (str, str) = check halves_of(&brain.here, prompt)
+        return check llm.prepare(&brain.here, &before, &check readings_of(prompt), go_on)
     except LlmError as e:
         raise Problem(message=f"This model is not suitable: {e.reason}.")
     except IoError as e:

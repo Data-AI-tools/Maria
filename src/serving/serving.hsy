@@ -1,5 +1,6 @@
 import http
 import net
+import os
 from http import Request
 from io import File, IoError
 from net import Listener
@@ -19,11 +20,13 @@ comptime PATIENCE: f64 = 1.0
 # The most bytes accepted at once, enough for large files.
 comptime MOST: size = 268435456
 
-# Gets a port, gives what listens there, on this computer only.
+# Gets a port, gives what listens there, on this computer only unless MARIA_LISTEN says otherwise.
 # Needed before opening the page.
 manual fn listen_on(port: i32) -> Listener raises Problem:
+    const given: Optional[str] = os.env("MARIA_LISTEN")
+    const host: str = given if given is not None else "127.0.0.1"
     try:
-        return check net.listen("127.0.0.1", port, timeout=PATIENCE)
+        return check net.listen(&host, port, timeout=PATIENCE)
     except IoError as e:
         raise Problem(message=f"Port {port} is not free ({e.reason}). Give another one with --port, for example --port {port + 1}.")
 

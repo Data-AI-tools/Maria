@@ -28,10 +28,12 @@ manual fn wake_early(mind: &mut Mind):
 manual fn prepare_next(mind: &mut Mind, go_on: &atomic[bool]) -> bool:
     if mind.model is None or len(mind.unread) == 0:
         return False
-    const prompt: Prompt = mind.unread.remove(0)
+    const prompt: Prompt = mind.unread[0].copy()
     try:
-        if check read_ahead(&mind.model, &prompt, go_on) and len(mind.unread) == 0:
-            _ = check sort_text(&mind.model, &prompt, "hello")
+        if check read_ahead(&mind.model, &prompt, go_on):
+            _ = mind.unread.remove(0)
+            if len(mind.unread) == 0:
+                _ = check sort_text(&mind.model, &prompt, "hello")
     except Problem as _e:
         mind.unread = []
     return len(mind.unread) > 0
