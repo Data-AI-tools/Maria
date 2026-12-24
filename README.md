@@ -14,7 +14,7 @@ hsy run                  # in this folder; http://127.0.0.1:4747/
 
 This builds Maria for speed (`release = true` in `hesychia.toml`): a debug build, `hsy run --debug`, answers questions about six times slower.
 
-Maria needs a version of Hesychia newer than v0.2.4, with the fixes of 23 December 2026 and `llm.prepare`. Until a release has them, install Hesychia from its sources: `HESYCHIA_FROM_SOURCE=1 ./install.sh` in a copy of its repository.
+Maria needs a version of Hesychia newer than v0.2.5, with the memory fixes of 24 December 2026. Until a release has them, install Hesychia from its sources: `HESYCHIA_FROM_SOURCE=1 ./install.sh` in a copy of its repository.
 
 Words after `--` go to Maria: `hsy run -- --port 5000`, or `--no-browser` to not open the browser. `hsy build` gives the program in `target/release/`.
 
