@@ -2,7 +2,7 @@ import sql
 from sql import SqlError
 from common.problem import Problem
 from importing.sql_links import links_in
-from tables.dataset import Dataset, Link
+from tables.dataset import Dataset
 from tables.table import Table
 
 # Gets the text of an SQL file, gives the tables it holds and the links it declares.

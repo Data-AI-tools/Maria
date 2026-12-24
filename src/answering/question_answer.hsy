@@ -1,6 +1,7 @@
 from answering.ask import Ask
 from answering.chain_answers import describe_chain
 from answering.drafting_answers import ask_for_goal, ask_for_signs
+from answering.export_answers import answer_export, wants_export
 from answering.helping import about_maria, not_understood, without_model
 from answering.learning_answers import answer_calibrate, answer_suggest
 from answering.naming import chain_named, profile_named
@@ -25,6 +26,8 @@ manual fn answer_question(ask: &Ask, mind: &mut Mind) -> Reply raises Problem:
         return check answer_why(&about)
     if about.chain != "" and low.replace("?", "").strip() == "who stands out":
         return check answer_rank(&about)
+    if about.dataset != "" and wants_export(&ask.value):
+        return check answer_export(&about)
     if not check wake(mind) or mind.model is None:
         return without_model(ask)
     const aim: Aim = check understand(&mind.model, &ask.value)

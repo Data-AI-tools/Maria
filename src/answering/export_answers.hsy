@@ -1,0 +1,24 @@
+from answering.ask import Ask
+from answering.reply import Reply
+from answering.writing import reply_with
+from common.problem import Problem
+from exporting.exporting import csv_files
+from storing.dataset_reading import open_dataset
+from tables.dataset import Dataset
+
+# Gets a dataset, hands over Maria's copy of it.
+# Needed to go on with any other tool, or if the source is lost.
+manual fn answer_export(ask: &Ask) -> Reply raises Problem:
+    const data: Dataset = check open_dataset(&ask.dataset)
+    mut reply: Reply = reply_with(f"Here is “{data.name}”, as I keep it.")
+    reply.files = check csv_files(&data)
+    reply.note = "One CSV file per table: any tool opens them, but they do not say how the tables go together." if len(data.tables) > 1 else "It is a CSV file, which any tool opens."
+    return reply
+
+# Gets a question, tells if it asks to export the data.
+# Needed to answer at once, without the model.
+manual fn wants_export(text: &str) -> bool:
+    const low: str = text.lower()
+    if " chain" in low or " indicator" in low or len(low) > 60:
+        return False
+    return low.starts_with("export") or low.starts_with("download") or " export " in low or " download " in low

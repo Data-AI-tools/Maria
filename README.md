@@ -22,6 +22,10 @@ Maria stops by itself a few seconds after you close its last tab, and frees the 
 
 Maria reads CSV files, and SQL exports written with `INSERT` or, as PostgreSQL does, with `COPY`.
 
+She compares and explains; she does not correct your data. A cell she cannot read, or an end before its start, is left out of the calculation, and she says how many. To clean files or add columns first, use [Joseph](https://github.com/My-sidequests/Joseph) or any other tool, then import what it exports.
+
+“Export”, under a dataset, gives back Maria's copy: one CSV file per table.
+
 Import your files, add the two chains in `examples/` (the smaller one, `rushed-review.json`, first), then follow the buttons. Both examples expect the tables `users` and `evaluations`. Options has a night mode, with a black page. The page is only visible from your computer, loads nothing from the internet and refuses requests from other sites.
 
 ## Choose a local model

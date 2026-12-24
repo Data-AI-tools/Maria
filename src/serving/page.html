@@ -108,6 +108,13 @@ function field() {
   $('question').disabled = preparing; $('send').disabled = preparing || busy;
   if (opened) $('question').focus({ preventScroll: true });
 }
+// The browser saves the files where it saves any download.
+function hand(files) {
+  files.forEach((f, i) => setTimeout(() => {
+    const a = make('a'); a.href = URL.createObjectURL(new Blob([f.text], { type: /\.csv$/.test(f.name) ? 'text/csv' : 'application/sql' })); a.download = f.name;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }, i * 400));
+}
 async function say(question, request) {
   if (busy) return;
   busy = true; field();
@@ -123,6 +130,7 @@ async function say(question, request) {
     following = reply.following;
     now.chain = (reply.choices.find(c => c.ask.chain) || { ask: request }).ask.chain || now.chain;
     fill(box, reply);
+    hand(reply.files);
     await refresh();
   } catch (e) {
     fill(box, { title: 'Maria is not answering.', rows: [], note: 'Check that it is still open. ' + e.message, choices: [] });

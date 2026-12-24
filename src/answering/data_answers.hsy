@@ -24,6 +24,7 @@ manual fn describe_data(ask: &Ask) -> Reply raises Problem:
     const waiting: vector[Link] = propose_links(&data)
     for link in &waiting:
         reply.rows.push(link_row(ask, link))
+    reply.choices.push(choice("export", "Export", f"Export “{data.name}”.", ask, "", ""))
     return reply
 
 # Gets a link nobody confirmed, gives its line with a button to confirm it.

@@ -1,0 +1,18 @@
+import csv
+from csv import CsvError
+from common.problem import Problem
+from importing.source_file import SourceFile
+from tables.dataset import Dataset
+
+# Gets a dataset, gives one CSV file for each of its tables.
+# Needed because every tool opens such files.
+manual fn csv_files(data: &Dataset) -> vector[SourceFile] raises Problem:
+    mut files: vector[SourceFile] = []
+    for table in &data.tables:
+        mut rows: vector[vector[str]] = [table.columns.copy()]
+        rows.extend(table.rows.copy())
+        try:
+            files.push(SourceFile(name=f"{table.name}.csv", text=check csv.to_text(&rows)))
+        except CsvError as e:
+            raise Problem(message=f"“{table.name}” cannot be exported: {e.reason}.")
+    return files
