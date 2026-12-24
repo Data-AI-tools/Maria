@@ -1,6 +1,7 @@
 from answering.ask import Ask
 from answering.chain_answers import describe_chain, propose_chain, save_chain
 from answering.data_answers import confirm_link, describe_data, receive_files
+from answering.export_answers import answer_export
 from answering.learning_answers import answer_adopt, answer_calibrate, answer_suggest
 from answering.profile_answers import answer_hesitate, answer_judge, answer_rank, answer_why
 from answering.reply import Reply
@@ -12,7 +13,7 @@ from common.problem import Problem
 # Needed so that a problem is told like any other answer.
 manual fn reply_to(ask: &Ask) -> Reply:
     try:
-        if ask.action == "data" or ask.action == "link" or ask.action == "import" or ask.action == "replace":
+        if ask.action == "data" or ask.action == "link" or ask.action == "import" or ask.action == "replace" or ask.action == "export":
             return check reply_on_data(ask)
         if ask.action == "calibrate" or ask.action == "adopt" or ask.action == "suggest":
             return check reply_on_learning(ask)
@@ -31,6 +32,8 @@ priv manual fn reply_on_data(ask: &Ask) -> Reply raises Problem:
         return check describe_data(ask)
     if ask.action == "link":
         return check confirm_link(ask)
+    if ask.action == "export":
+        return check answer_export(ask)
     return check receive_files(ask, ask.action == "replace")
 
 # Gets a request about the weights or the signs, gives the answer.

@@ -1,4 +1,5 @@
 from answering.ask import Ask, Choice
+from importing.source_file import SourceFile
 
 # One line of an answer, set back by `level`, and what can be done about it.
 manual struct Row:
@@ -7,10 +8,11 @@ manual struct Row:
     choices: vector[Choice] = []
 
 # An answer: a title, lines, a remark, what can be done next, and what the
-# next words typed complete, if anything.
+# next words typed complete, if anything, and the files to hand over.
 manual struct Reply:
     title: str
     rows: vector[Row] = []
     note: str = ""
     choices: vector[Choice] = []
     following: Optional[Ask] = None
+    files: vector[SourceFile] = []

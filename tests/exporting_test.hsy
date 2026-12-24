@@ -1,0 +1,26 @@
+from testing import equal, expect
+from answering.export_answers import wants_export
+from exporting.exporting import csv_files
+from importing.csv_file import read_csv
+from tables.dataset import Dataset
+
+# Checks that an exported table reads back the same.
+# Needed because somebody else goes on from it, with another tool.
+@test
+managed fn exported_csv():
+    notes = read_csv("notes", "id,text\n075,\"a, \"\"b\"\"\"\n2,\n3,Zoé\n")
+    files = csv_files(Dataset(name="test", tables=[notes], links=[]))
+    equal(len(files), 1)
+    equal(files[0].name, "notes.csv")
+    back = read_csv("notes", files[0].text)
+    equal(back.columns, notes.columns)
+    equal(back.rows, notes.rows)
+
+# Checks that a request to export is told from a question about a chain.
+# Needed because no model reads it.
+@test
+managed fn asking_export():
+    for text in ["Export my data.", "download the files", "Can you export my data?"]:
+        expect(wants_export(text))
+    for text in ["Which sellers have the most exports?", "export the chain", "Who stands out?"]:
+        expect(not wants_export(text))
