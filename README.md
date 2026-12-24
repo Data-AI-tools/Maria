@@ -28,7 +28,7 @@ She compares and explains; she does not correct your data. A cell she cannot rea
 
 Import your files, add the two chains in `examples/` (the smaller one, `rushed-review.json`, first), then follow the buttons. Both examples expect the tables `users` and `evaluations`. Options has a night mode, with a black page. The page is only visible from your computer, loads nothing from the internet and refuses requests from other sites.
 
-To try Maria or Joseph under Alpine, in containers, see [`alpine/`](alpine/README.md).
+To run Maria in containers, with her model and everything she needs, use [Cephas](https://github.com/My-sidequests/Cephas).
 
 ## Choose a local model
 
