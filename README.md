@@ -11,7 +11,7 @@ Maria imports your data, combines weighted indicators, ranks the profiles, expla
 With [Hesychia](https://github.com/The-Hesychia-language/Hesychia#install) v0.2.6 or newer:
 
 ```sh
-git clone https://github.com/My-sidequests/Maria.git && cd Maria && hsy run
+git clone https://github.com/Data-AI-tools/Maria.git && cd Maria && hsy run
 ```
 
 The page opens at http://127.0.0.1:4747/. Next time, `hsy run` in this folder is enough; `git pull` first gets the latest Maria.
@@ -24,13 +24,13 @@ Maria stops by itself a few seconds after you close its last tab, and frees the 
 
 Maria reads CSV files, and SQL exports written with `INSERT` or, as PostgreSQL does, with `COPY`.
 
-She compares and explains; she does not correct your data. A cell she cannot read, or an end before its start, is left out of the calculation, and she says how many. To clean files or add columns first, use [Joseph](https://github.com/My-sidequests/Joseph) or any other tool, then import what it exports.
+She compares and explains; she does not correct your data. A cell she cannot read, or an end before its start, is left out of the calculation, and she says how many. To clean files or add columns first, use [Joseph](https://github.com/Data-AI-tools/Joseph) or any other tool, then import what it exports.
 
 “Export”, under a dataset, gives back Maria's copy: one CSV file per table.
 
 Import your files, add the two chains in `examples/` (the smaller one, `rushed-review.json`, first), then follow the buttons. Both examples expect the tables `users` and `evaluations`. Options has a night mode, with a black page. The page is only visible from your computer, loads nothing from the internet and refuses requests from other sites.
 
-To run Maria in containers, with her model and everything she needs, use [Cephas](https://github.com/My-sidequests/Cephas).
+To run Maria in containers, with her model and everything she needs, use [Cephas](https://github.com/Data-AI-tools/Cephas).
 
 ## Choose a local model
 
