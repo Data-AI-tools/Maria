@@ -8,13 +8,15 @@ Maria imports your data, combines weighted indicators, ranks the profiles, expla
 
 ## Open Maria
 
+With [Hesychia](https://github.com/The-Hesychia-language/Hesychia#install) v0.2.6 or newer:
+
 ```sh
-hsy run                  # in this folder; http://127.0.0.1:4747/
+git clone https://github.com/My-sidequests/Maria.git && cd Maria && hsy run
 ```
 
-This builds Maria for speed (`release = true` in `hesychia.toml`): a debug build, `hsy run --debug`, answers questions about six times slower.
+The page opens at http://127.0.0.1:4747/. Next time, `hsy run` in this folder is enough; `git pull` first gets the latest Maria.
 
-Maria needs a version of Hesychia newer than v0.2.5, with the memory fixes of 24 December 2026. Until a release has them, install Hesychia from its sources: `HESYCHIA_FROM_SOURCE=1 ./install.sh` in a copy of its repository.
+This builds Maria for speed (`release = true` in `hesychia.toml`): a debug build, `hsy run --debug`, answers questions about six times slower.
 
 Words after `--` go to Maria: `hsy run -- --port 5000`, or `--no-browser` to not open the browser. `hsy build` gives the program in `target/release/`.
 
