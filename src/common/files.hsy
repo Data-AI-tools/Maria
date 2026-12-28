@@ -1,35 +1,22 @@
 import fs
-import json
 from io import IoError
-from json import JsonError
 from common.problem import Problem
 
-# Gets the path of a file, gives its text.
-# Needed to say which file cannot be read.
-manual fn read_text(path: &str) -> str raises Problem:
+# Gets the path of a file, gives its text, or what it describes when its name ends with `.json`.
+# Needed to read back what Maria saved, and to say which file cannot be read.
+manual fn load[T = str](path: &str) -> T raises Problem:
     try:
-        const text: Optional[str] = str.from_bytes(&check fs.read_bytes(path))
-        if text is not None:
-            return text
+        return check fs.load[T](path)
     except IoError as e:
         raise Problem(message=f"Cannot read “{path}”: {e.reason}.")
-    raise Problem(message=f"“{path}” is not a text file.")
 
-# Gets a path and a text, writes the text there in one step.
+# Gets a path and a text, or anything else to describe in a `.json` file, writes it there in one step.
 # Needed so that a file is never left half written.
-manual fn write_text(path: &str, text: &str) raises Problem:
+manual fn save[T](path: &str, value: &T) raises Problem:
     try:
-        check fs.write_bytes(path, &text.bytes())
+        check fs.save(path, value)
     except IoError as e:
         raise Problem(message=f"Cannot write “{path}”: {e.reason}.")
-
-# Gets the path of a JSON file, gives what it describes.
-# Needed to read back what Maria saved.
-manual fn read_json[T](path: &str) -> T raises Problem:
-    try:
-        return check json.parse[T](&check read_text(path))
-    except JsonError as e:
-        raise Problem(message=f"“{path}” cannot be read (line {e.line}): {e.reason}.")
 
 # Gets a folder, creates it with its parents when it is missing.
 # Needed before saving anything in it.

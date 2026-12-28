@@ -1,31 +1,22 @@
+import math
+import stats
+from stats import StatsError
 from measuring.sign import Measure
 
 # Gets the numbers of a profile and a measure, gives the one number that sums them up.
 # Needed to compare profiles that have more or fewer rows.
 manual fn summary(values: &vector[f64], measure: Measure) -> f64:
-    if measure == Measure.Sum:
-        return sum[f64](values, start=0.0)
-    if measure == Measure.Median:
-        return median_of(values)
-    if measure == Measure.Min or measure == Measure.Max:
-        return extreme_of(values, measure == Measure.Max)
-    return sum[f64](values, start=0.0) / f64(len(values))
-
-# Gets numbers, gives the one in the middle.
-# Needed for a typical value that extremes do not move.
-priv manual fn median_of(values: &vector[f64]) -> f64:
-    mut sorted: vector[f64] = values.copy()
-    sorted.sort()
-    const middle: size = len(sorted) // 2
-    if len(sorted) % 2 == 1:
-        return sorted[middle]
-    return (sorted[middle - 1] + sorted[middle]) / 2.0
-
-# Gets numbers, gives the largest or the smallest.
-# Needed for records.
-priv manual fn extreme_of(values: &vector[f64], largest: bool) -> f64:
-    mut best: f64 = values[0]
-    for value in values:
-        if (value > best) == largest and value != best:
-            best = value
-    return best
+    try:
+        match measure:
+            case Measure.Sum:
+                return sum[f64](values, start=0.0)
+            case Measure.Median:
+                return check stats.median(values)
+            case Measure.Min:
+                return check stats.quantile(values, 0.0)
+            case Measure.Max:
+                return check stats.quantile(values, 1.0)
+            case _:
+                return check stats.mean(values)
+    except StatsError as _e:
+        return math.nan

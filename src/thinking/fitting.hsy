@@ -5,21 +5,20 @@ from showing.sentences import measured_words
 # How many letters two words must share at their start to be seen as the same.
 comptime ROOT: size = 4
 
+# A sign, and how well it goes with the words of the expert.
+manual struct Fitting:
+    sign: Sign
+    score: size
+
 # Gets signs, a phrase, the wish it serves and the place of the profiles, gives the signs
 # closest to these words first. Needed so that “exam” brings up what comes from `exam_attempts`.
 manual fn best_first(signs: &vector[Sign], phrase: &str, wish: &str, profiles: &str) -> vector[Sign]:
-    mut scores: vector[size] = []
-    mut most: size = 0
+    mut fitting: vector[Fitting] = []
     for sign in signs:
-        const score: size = closeness(sign, phrase, wish, profiles)
-        scores.push(score)
-        if score > most:
-            most = score
+        fitting.push(Fitting(sign=sign.copy(), score=closeness(sign, phrase, wish, profiles)))
     mut ordered: vector[Sign] = []
-    for back in range(most + 1):
-        for i in range(len(signs)):
-            if scores[i] == most - back:
-                ordered.push(signs[i].copy())
+    for one in sorted(&fitting, by="score", reverse=True):
+        ordered.push(one.sign.copy())
     return ordered
 
 # Gets a sign and the words of the expert, gives how well they go together.

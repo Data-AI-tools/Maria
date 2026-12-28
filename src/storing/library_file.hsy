@@ -1,8 +1,7 @@
 import fs
-import json
 from calibrating.known_case import Case
 from chaining.chain import Chain
-from common.files import read_json, write_text
+from common.files import load, save
 from common.problem import Problem
 from storing.places import home_file
 
@@ -12,12 +11,12 @@ manual fn load_chains() -> vector[Chain] raises Problem:
     const path: str = check home_file("chains.json")
     if not fs.exists(&path):
         return []
-    return check read_json[vector[Chain]](&path)
+    return check load[vector[Chain]](&path)
 
 # Gets the chains, saves them.
 # Needed after a chain is accepted or calibrated.
 manual fn save_chains(chains: &vector[Chain]) raises Problem:
-    check write_text(&check home_file("chains.json"), &json.to_text(chains, indent=2))
+    check save(&check home_file("chains.json"), chains)
 
 # Gives the cases judged so far.
 # Needed to calibrate.
@@ -25,9 +24,9 @@ manual fn load_cases() -> vector[Case] raises Problem:
     const path: str = check home_file("cases.json")
     if not fs.exists(&path):
         return []
-    return check read_json[vector[Case]](&path)
+    return check load[vector[Case]](&path)
 
 # Gets the cases, saves them.
 # Needed after each answer of the expert.
 manual fn save_cases(cases: &vector[Case]) raises Problem:
-    check write_text(&check home_file("cases.json"), &json.to_text(cases, indent=2))
+    check save(&check home_file("cases.json"), cases)

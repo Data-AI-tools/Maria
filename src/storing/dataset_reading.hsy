@@ -2,7 +2,7 @@ import csv
 import fs
 from csv import CsvError
 from io import IoError
-from common.files import read_json, read_text
+from common.files import load
 from common.problem import Problem
 from storing.manifest import Manifest
 from storing.places import datasets_folder
@@ -18,7 +18,7 @@ manual fn dataset_names() -> vector[str] raises Problem:
         for path in check fs.list_dir(&folder):
             const file: str = fs.join(&path, "dataset.json")
             if not path.ends_with(".new") and fs.exists(&file):
-                const manifest: Manifest = check read_json[Manifest](&file)
+                const manifest: Manifest = check load[Manifest](&file)
                 names.push(manifest.name.copy())
     except IoError as e:
         raise Problem(message=f"Cannot read “{folder}”: {e.reason}.")
@@ -34,7 +34,7 @@ manual fn open_dataset(name: &str) -> Dataset raises Problem:
     const file: str = fs.join(&folder, "dataset.json")
     if not fs.exists(&file):
         raise Problem(message=f"No dataset is called “{name}”.")
-    const manifest: Manifest = check read_json[Manifest](&file)
+    const manifest: Manifest = check load[Manifest](&file)
     mut data: Dataset = Dataset(name=manifest.name.copy(), tables=[], links=manifest.links.copy())
     for i in range(len(manifest.tables)):
         const path: str = fs.join(&folder, f"{i}.csv")
@@ -45,7 +45,7 @@ manual fn open_dataset(name: &str) -> Dataset raises Problem:
 # Needed to read back exactly what was copied.
 priv manual fn load_table(owned name: str, path: &str) -> Table raises Problem:
     try:
-        mut rows: vector[vector[str]] = check csv.parse[vector](&check read_text(path))
+        mut rows: vector[vector[str]] = check csv.parse[vector](&check load(path))
         const columns: vector[str] = rows.remove(0)
         return Table(name=name.copy(), columns=columns, rows=rows)
     except CsvError as e:

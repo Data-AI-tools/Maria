@@ -1,9 +1,8 @@
 import csv
 import fs
-import json
 from csv import CsvError
 from io import IoError
-from common.files import need_folder, write_text
+from common.files import need_folder, save
 from common.problem import Problem
 from storing.manifest import Manifest
 from storing.places import datasets_folder
@@ -22,7 +21,7 @@ manual fn save_dataset(data: &Dataset) raises Problem:
         names.push(data.tables[i].name.copy())
         check write_table(&fs.join(&fresh, f"{i}.csv"), &data.tables[i])
     const manifest: Manifest = Manifest(name=data.name.copy(), tables=names, links=data.links.copy())
-    check write_text(&fs.join(&fresh, "dataset.json"), &json.to_text(&manifest, indent=2))
+    check save(&fs.join(&fresh, "dataset.json"), &manifest)
     check remove_folder(&folder)
     try:
         check fs.rename(&fresh, &folder)
@@ -35,7 +34,7 @@ priv manual fn write_table(path: &str, table: &Table) raises Problem:
     mut rows: vector[vector[str]] = [table.columns.copy()]
     rows.extend(table.rows.copy())
     try:
-        check write_text(path, &check csv.to_text(&rows))
+        check save(path, &check csv.to_text(&rows))
     except CsvError as e:
         raise Problem(message=f"Cannot copy “{table.name}”: {e.reason}.")
 
