@@ -1,31 +1,19 @@
+# A profile, by its position, and its score.
+manual struct Ranked:
+    at: size
+    score: f64
+
 # Gets the scores, gives the profiles that have one, from the highest to the lowest.
 # Needed to show first those worth looking at; equal scores keep the order of the data.
 manual fn ranking(scores: &vector[Optional[f64]]) -> vector[size]:
-    mut order: vector[size] = []
+    mut known: vector[Ranked] = []
     for p in range(len(scores)):
         if scores[p] is not None:
-            order.push(p)
-    return merge_sorted(&order, scores)
-
-# Gets profiles and their scores, gives them sorted.
-# Needed because the lists of the language only sort by their own values.
-priv manual fn merge_sorted(order: &vector[size], scores: &vector[Optional[f64]]) -> vector[size]:
-    if len(order) < 2:
-        return order.copy()
-    const middle: size = len(order) // 2
-    const left: vector[size] = merge_sorted(&order[0:middle], scores)
-    const right: vector[size] = merge_sorted(&order[middle:], scores)
-    mut out: vector[size] = []
-    mut l: size = 0
-    mut r: size = 0
-    while l < len(left) or r < len(right):
-        if r == len(right) or (l < len(left) and score_of(scores, left[l]) >= score_of(scores, right[r])):
-            out.push(left[l])
-            l += 1
-        else:
-            out.push(right[r])
-            r += 1
-    return out
+            known.push(Ranked(at=p, score=score_of(scores, p)))
+    mut order: vector[size] = []
+    for one in sorted(&known, by="score", reverse=True):
+        order.push(one.at)
+    return order
 
 # Gets the scores and a profile, gives its score, 0 when it has none.
 # Needed where a missing score counts as an ordinary one.

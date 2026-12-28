@@ -1,6 +1,5 @@
 import fs
-import json
-from common.files import read_json, write_text
+from common.files import load, save
 from common.problem import Problem
 from storing.places import home_file, model_address
 
@@ -24,7 +23,7 @@ priv manual fn saved_options() -> Options raises Problem:
     const path: str = check home_file("options.json")
     if not fs.exists(&path):
         return Options()
-    return check read_json[Options](&path)
+    return check load[Options](&path)
 
 # Gets the options, saves them.
 # Needed after each choice.
@@ -32,4 +31,4 @@ manual fn save_options(options: &Options) raises Problem:
     mut kept: Options = options.copy()
     if model_address() != "":
         kept.model = (check saved_options()).model.copy()
-    check write_text(&check home_file("options.json"), &json.to_text(&kept, indent=2))
+    check save(&check home_file("options.json"), &kept)

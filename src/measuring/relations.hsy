@@ -6,23 +6,21 @@ from tables.table import Table
 # Gets the rows of each profile and a sign on names, gives its number for one profile.
 # Needed to measure who a profile deals with, rather than how much.
 manual fn relation(table: &Table, rows: &vector[size], partner: size, own: size, pairs: &set[str], measure: Measure) -> f64:
-    mut counts: dict[str, size] = dict[str, size]()
-    mut most: size = 0
+    mut names: vector[str] = []
     mut returned: size = 0
-    mut named: size = 0
     for r in rows:
         const name: str = table.rows[r][partner].copy()
         if name == "":
             continue
-        named += 1
         if pair_key(&name, &table.rows[r][own]) in pairs:
             returned += 1
-        const count: size = 1 + (counts[name] if name in counts else 0)
-        counts[name] = count
-        most = max(&most, count)
+        names.push(name)
+    const counts: vector[(str, size)] = tally(&names)
     if measure == Measure.Distinct:
         return f64(len(counts))
-    return f64(most if measure == Measure.Concentration else returned) / f64(named) if named > 0 else 0.0
+    if len(names) == 0:
+        return 0.0
+    return f64(counts[0][1] if measure == Measure.Concentration else returned) / f64(len(names))
 
 # Gets a table and two columns of names, gives every pair found on a kept row.
 # Needed to see who also appears the other way round.
