@@ -8,15 +8,13 @@ Maria imports your data, combines weighted indicators, ranks the profiles, expla
 
 ## Open Maria
 
-With [Hesychia](https://github.com/The-Hesychia-language/Hesychia#install) v0.2.8 or newer:
+With [Hesychia](https://github.com/The-Hesychia-language/Hesychia#install) v0.3.0 or newer:
 
 ```sh
 git clone https://github.com/Data-AI-tools/Maria.git && cd Maria && hsy run
 ```
 
 The page opens at http://127.0.0.1:4747/. Next time, `hsy run` in this folder is enough; `git pull` first gets the latest Maria.
-
-Until v0.2.8 is released, build Hesychia from its sources: in a copy of its repository, `HESYCHIA_FROM_SOURCE=1 ./install.sh`.
 
 This builds Maria for speed (`release = true` in `hesychia.toml`): a debug build, `hsy run --debug`, answers questions about six times slower.
 
